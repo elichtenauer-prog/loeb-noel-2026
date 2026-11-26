@@ -39,7 +39,7 @@ header .r a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--
 .logo svg path{fill:currentColor}
 
 /* film en premier */
-.player{position:relative;overflow:hidden;background:#000;height:clamp(380px,calc(100vh - 128px),780px);isolation:isolate;
+.player{position:relative;overflow:hidden;background:#000;height:clamp(220px,min(calc(100vh - 128px),56.25vw),780px);isolation:isolate;
   clip-path:inset(0 0 0 0)}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.72));z-index:1}
@@ -99,8 +99,8 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
 .icon{width:40px;height:40px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
 .icon:hover{border-color:var(--navy)}
 .icon svg{width:16px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.stage{position:relative;display:grid;place-items:center;background:var(--bg2);padding:0 64px}
-.stage img{display:block;max-width:100%;max-height:min(66vh,720px);width:auto;height:auto}
+.stage{position:relative;display:grid;place-items:center;background:var(--bg2);padding:0 64px;height:min(66vh,720px);touch-action:pan-y}
+.stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
 .stage .nav{position:absolute;top:50%;translate:0 -50%}
 .stage .prev{left:14px}.stage .next{right:14px}
 .badge{position:absolute;left:78px;top:16px;background:var(--navy);color:#fff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:6px 12px;display:none}
@@ -119,7 +119,7 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
 .toast{position:fixed;left:50%;bottom:28px;translate:-50% 20px;background:var(--navy);color:#fff;padding:12px 20px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:99}
 .toast.on{opacity:1;translate:-50% 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.mask{display:none}.ln>span{transform:none}}
-@media (max-width:640px){header .l,header .r{font-size:10px}.stage{padding:0 8px}.stage .nav{display:none}.badge{left:12px}.cap{bottom:64px}}
+@media (max-width:640px){header .l,header .r{font-size:10px}.stage{padding:0 8px}.stage .nav{width:36px;height:36px;opacity:.9}.stage .prev{left:6px}.stage .next{right:6px}.badge{left:12px}.cap{bottom:64px}}
 @keyframes capOut{to{opacity:0;visibility:hidden}}
 .tile .open{height:100%}.tile img{width:100%;height:100%;object-fit:contain;background:var(--bg2)}
 .stage img{background:transparent}
@@ -154,7 +154,7 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
       <div>Tournage<b>Sony FX3</b></div>
     </div>
     <div class="btns">
-      <a class="btn main" id="dlFilm" href="https://drive.usercontent.google.com/download?id=11WKKBtDGVPO21dtSTSVziqPRV-tAsxb3&export=download&confirm=t"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Télécharger le film</a>
+      <a class="btn main" id="dlFilm" target="_blank" rel="noopener" href="https://drive.usercontent.google.com/download?id=11WKKBtDGVPO21dtSTSVziqPRV-tAsxb3&export=download&confirm=t"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Télécharger le film</a>
     </div>
   </div>
 
@@ -253,6 +253,10 @@ $('#dlAllV').onclick=()=>D[cur].forEach((q,i)=>setTimeout(()=>dl(q[0]),i*700));
 
 /* ---------- Ouverture : le rideau blanc se lève sur le film, le titre monte ---------- */
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ready')));
+
+(function(){const st=document.querySelector('.stage');if(!st)return;let x0=null,y0=null;
+st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true})})();
 </script>
 </body>
 </html>
