@@ -41,7 +41,7 @@ header .r a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--
 .logo svg path{fill:currentColor}
 
 /* film en premier */
-.player{position:relative;overflow:hidden;background:#000;height:clamp(220px,min(calc(100vh - 128px),56.25vw),780px);isolation:isolate;
+.player{position:relative;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:calc(100vh - 128px);isolation:isolate;
   clip-path:inset(0 0 0 0)}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.72));z-index:1}
@@ -96,12 +96,12 @@ footer a{color:var(--ink)}
 dialog{border:0;background:transparent;color:var(--txt);padding:0;max-width:none;max-height:none;width:100%;height:100%;overflow:auto}
 dialog::backdrop{background:rgba(12,17,45,.82)}
 .lb{width:min(1120px,94vw);margin:3vh auto;background:#fff}
-.lb-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 12px 24px;font-size:13px;color:var(--mut)}
+.lb-top{align-items:center;display:flex;justify-content:space-between;align-items:center;padding:12px 14px 12px 24px;font-size:13px;color:var(--mut)}
 .lb-top b{color:var(--navy);font-weight:600;font-size:15px;margin-right:8px}
 .icon{width:40px;height:40px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
 .icon:hover{border-color:var(--navy)}
 .icon svg{width:16px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.stage{position:relative;display:grid;place-items:center;background:var(--bg2);padding:0 64px;height:min(66vh,720px);touch-action:pan-y}
+.stage{position:relative;display:grid;place-items:center;background:var(--bg2);padding:0 64px;height:min(66vh,720px);touch-action:pan-y pinch-zoom;grid-template-rows:minmax(0,100%);grid-template-columns:minmax(0,100%)}
 .stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
 .stage .nav{position:absolute;top:50%;translate:0 -50%}
 .stage .prev{left:14px}.stage .next{right:14px}
@@ -127,6 +127,12 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
 .stage img{background:transparent}
 .stage img{transition:opacity .25s}.stage img.ld{opacity:.3}
 .lang{display:flex;gap:12px}.lang a{color:inherit;opacity:.55;text-decoration:none;letter-spacing:.1em;font-size:12px;font-weight:600}.lang a:hover,.lang a[aria-current]{opacity:1}
+.stage.z{overflow:auto;display:block;touch-action:auto;padding:0}.stage.z img{max-width:none;max-height:none;width:240%;height:auto;cursor:zoom-out}.stage.z .nav{display:none}
+.stage img{cursor:zoom-in}
+.btn{text-decoration:none}
+.lang a{padding:12px 8px;margin:-12px -8px}
+@media (max-width:640px){.stage{height:min(56dvh,720px)}.stage .nav{width:44px;height:44px}.vers{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px}.v{width:60px;flex:none}.lb-bot{gap:12px}}
+@media (orientation:landscape) and (max-height:500px){.stage{height:calc(100dvh - 150px)}}
 </style>
 </head>
 <body>
@@ -179,7 +185,7 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
   <div class="lb">
     <div class="lb-top">
       <span><b id="lbName">Moment 01</b> <span id="lbCount"></span></span>
-      <button class="icon" id="lbClose" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="icon" id="zoom" aria-label="Zoom" style="margin-left:auto;margin-right:8px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></button><button class="icon" id="lbClose" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="stage">
       <button class="icon nav prev" id="prev" data-i18n-aria="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -230,7 +236,7 @@ function tiles(){
   grid.innerHTML='';
   D.forEach((g,k)=>{
     const d=document.createElement('div');d.className='tile';
-    d.innerHTML=`<button class="open" aria-label="${T.photo} ${k+1}${g.length>1?`, ${g.length} ${T.takes}`:''}"><img alt="" loading="lazy" decoding="async" src="${th(g[0][0],640)}">`
+    d.innerHTML=`<button class="open" aria-label="${T.photo} ${k+1}${g.length>1?`, ${g.length} ${T.takes}`:''}"><img alt="" loading="lazy" decoding="async" src="${th(g[0][0],1000)}">`
       +(g.length>1?`<span class="n"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="1"/><path d="M7 3h13a1 1 0 0 1 1 1v13"/></svg>${g.length} ${T.takes}</span>`:'')
       +`</button><button class="dl" aria-label="${T.dlPhoto} ${k+1}"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>`;
     const im=d.querySelector('img');im.onload=()=>im.classList.add('ok');
@@ -244,7 +250,7 @@ tiles();
 /* ---------- Lightbox ---------- */
 const lb=$('#lb');
 function open(k){cur=k;ver=0;draw();if(!lb.open)lb.showModal()}
-function draw(){
+function draw(){setZ(false);
   const g=D[cur],p=g[ver];
   const li=$('#lbImg');li.classList.add('ld');li.onload=li.onerror=()=>li.classList.remove('ld');li.src=th(p[0],2400);$('#lbImg').alt=`${T.photo} ${cur+1}`;
   $('#lbName').textContent=`${T.photo} ${cur+1}`;
@@ -260,6 +266,7 @@ function draw(){
   $('#dlOne').lastChild.textContent=g.length>1?T.dlTake:T.dl;
   [D[(cur+1)%D.length][0],D[(cur-1+D.length)%D.length][0]].forEach(q=>{const i=new Image();i.src=th(q[0],2400)});
 }
+const setZ=v=>{$('.stage').classList.toggle('z',v);$('.stage').scrollTo(0,0)};$('#zoom').onclick=()=>setZ(!$('.stage').classList.contains('z'));$('#lbImg').ondblclick=()=>setZ(!$('.stage').classList.contains('z'));$('#lbImg').onclick=()=>setZ(!$('.stage').classList.contains('z'));
 const step=d=>{cur=(cur+d+D.length)%D.length;ver=0;draw()};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#lbClose').onclick=()=>lb.close();
@@ -272,9 +279,9 @@ $('#dlAllV').onclick=()=>D[cur].forEach((q,i)=>setTimeout(()=>dl(q[0]),i*700));
 /* ---------- Ouverture : le rideau blanc se lève sur le film, le titre monte ---------- */
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ready')));
 
-(function(){const st=document.querySelector('.stage');if(!st)return;let x0=null,y0=null;
-st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true})})();
+(function(){const st=document.querySelector('.stage');let x0=null,y0=null,multi=false;
+st.addEventListener('touchstart',e=>{if(e.touches.length>1){multi=true;x0=null;return}multi=false;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+st.addEventListener('touchend',e=>{if(x0===null||multi||st.classList.contains('z')||(window.visualViewport&&visualViewport.scale>1.05)){x0=null;return}const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)lb.close()},{passive:true})})();
 </script>
 </body>
 </html>
