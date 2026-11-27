@@ -129,7 +129,7 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
 .stage img{background:transparent}
 .stage img{transition:opacity .25s}.stage img.ld{opacity:.3}
 .lang{display:flex;gap:12px}.lang a{color:inherit;opacity:.55;text-decoration:none;letter-spacing:.1em;font-size:12px;font-weight:600}.lang a:hover,.lang a[aria-current]{opacity:1}
-.stage.z{overflow:auto;display:block;touch-action:auto;padding:0}.stage.z img{max-width:none;max-height:none;width:240%;height:auto;cursor:zoom-out}.stage.z .nav{display:none}
+.stage.z{scrollbar-width:none;cursor:grab;overflow:auto;display:block;touch-action:auto;padding:0}.stage.z img{max-width:none;max-height:none;width:240%;height:auto;cursor:inherit}.stage.z::-webkit-scrollbar{display:none}.stage.z.drag{cursor:grabbing}.stage.z .nav{display:none}
 .stage img{cursor:zoom-in}
 .btn{text-decoration:none}.btn[hidden]{display:none}
 .lang a{padding:12px 8px;margin:-12px -8px}
@@ -298,7 +298,14 @@ function draw(){setZ(false);
   $('#dlOne').lastChild.textContent=g.length>1?T.dlTake:T.dl;
   [D[(cur+1)%D.length][0],D[(cur-1+D.length)%D.length][0]].forEach(q=>{const i=new Image();i.src=th(q[0],2400)});
 }
-const setZ=v=>{$('.stage').classList.toggle('z',v);$('.stage').scrollTo(0,0)};$('#zoom').onclick=()=>setZ(!$('.stage').classList.contains('z'));$('#lbImg').ondblclick=()=>setZ(!$('.stage').classList.contains('z'));$('#lbImg').onclick=()=>setZ(!$('.stage').classList.contains('z'));
+const stg=$('.stage'),limg=$('#lbImg');let drag=null,moved=false;
+const setZ=(v,fx=.5,fy=.5)=>{stg.classList.toggle('z',v);if(v)requestAnimationFrame(()=>{stg.scrollLeft=fx*stg.scrollWidth-stg.clientWidth/2;stg.scrollTop=fy*stg.scrollHeight-stg.clientHeight/2});else stg.scrollTo(0,0)};
+$('#zoom').onclick=()=>setZ(!stg.classList.contains('z'));
+limg.onclick=e=>{if(moved){moved=false;return}const z=stg.classList.contains('z'),r=limg.getBoundingClientRect();setZ(!z,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+limg.draggable=false;
+stg.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||!stg.classList.contains('z'))return;drag={x:e.clientX,y:e.clientY,l:stg.scrollLeft,t:stg.scrollTop};moved=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;stg.classList.add('drag');stg.scrollLeft=drag.l-dx;stg.scrollTop=drag.t-dy});
+addEventListener('pointerup',()=>{if(drag){drag=null;stg.classList.remove('drag');if(moved)setTimeout(()=>moved=false,0)}});
 const step=d=>{cur=(cur+d+D.length)%D.length;ver=0;draw()};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#lbClose').onclick=()=>lb.close();
