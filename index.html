@@ -128,7 +128,7 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
 .lang{display:flex;gap:12px}.lang a{color:inherit;opacity:.55;text-decoration:none;letter-spacing:.1em;font-size:12px;font-weight:600}.lang a:hover,.lang a[aria-current]{opacity:1}
 .stage.z{overflow:auto;display:block;touch-action:auto;padding:0}.stage.z img{max-width:none;max-height:none;width:240%;height:auto;cursor:zoom-out}.stage.z .nav{display:none}
 .stage img{cursor:zoom-in}
-.btn{text-decoration:none}
+.btn{text-decoration:none}.btn[hidden]{display:none}
 .lang a{padding:12px 8px;margin:-12px -8px}
 @media (max-width:640px){.stage{height:min(56dvh,720px)}.stage .nav{width:44px;height:44px}.vers{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px}.v{width:60px;flex:none}.lb-bot{gap:12px}}
 @media (orientation:landscape) and (max-height:500px){.stage{height:calc(100dvh - 150px)}}
@@ -308,7 +308,7 @@ st.addEventListener('touchend',e=>{if(x0===null||multi||st.classList.contains('z
   const cv=document.getElementById('deco'),ctx=cv.getContext('2d');let W,H,D;
   const size=()=>{D=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*D;H=cv.height=innerHeight*D};size();addEventListener('resize',size);
   const N=innerWidth<640?18:34,P=[];
-  const mk=(init)=>({x:Math.random()*innerWidth,y:init?Math.random()*innerHeight:-12,v:10+Math.random()*22,s:2.5+Math.random()*5,t:Math.random()*6.28,k:Math.random()<.62?0:1,a:.35+Math.random()*.5,ph:Math.random()*6.28});
+  const mk=(init)=>({x:Math.random()*innerWidth,y:init?Math.random()*innerHeight:-12,v:10+Math.random()*22,s:3+Math.random()*5,t:Math.random()*6.28,k:Math.random()<.62?0:1,a:.55+Math.random()*.4,ph:Math.random()*6.28});
   for(let i=0;i<N;i++)P.push(mk(true));
   function star(x,y,r,a){ctx.save();ctx.translate(x*D,y*D);ctx.globalAlpha=a;ctx.fillStyle='#C9A24B';ctx.beginPath();
     for(let i=0;i<8;i++){const rr=i%2?r*.22:r,an=i*Math.PI/4;ctx.lineTo(Math.cos(an)*rr*D,Math.sin(an)*rr*D)}ctx.closePath();ctx.fill();ctx.restore()}
