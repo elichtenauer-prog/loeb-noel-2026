@@ -135,17 +135,40 @@ dialog::backdrop{background:rgba(12,17,45,.82)}
 @media (orientation:landscape) and (max-height:500px){.stage{height:calc(100dvh - 150px)}}
 
 .deco{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.garland{position:absolute;left:0;right:0;top:0;height:44px;pointer-events:none;z-index:3;overflow:hidden}
-.garland i{position:absolute;width:7px;height:9px;border-radius:50% 50% 55% 55%;transform:translateX(-50%);animation:tw 3.2s ease-in-out infinite}
-.garland u{position:absolute;height:1px;background:#0C112D;opacity:.35;transform-origin:0 0}
 @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.garland i{animation:none;opacity:.85}.deco{display:none}}
+@media (prefers-reduced-motion:reduce){.deco{display:none}}
+
+.bau{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bau b{position:absolute;display:block;animation:fl 14s ease-in-out infinite alternate}
+.bau .c{border-radius:50%}.bau .h{border-radius:999px 999px 0 0}.bau .q{border-radius:100% 0 0 0}.bau .t{clip-path:polygon(50% 0,100% 100%,0 100%)}.bau .r{border-radius:50%;background:none!important;border:2px solid}.bau .l{height:3px!important}
+@keyframes fl{from{transform:translateY(-10px) rotate(var(--r,0deg))}to{transform:translateY(12px) rotate(var(--r,0deg))}}
+.page{position:relative;z-index:1}
+@media (max-width:1000px){.bau{display:none}}
+@media (prefers-reduced-motion:reduce){.bau b{animation:none}}
 </style>
 </head>
 <body>
+<div class="bau" aria-hidden="true">
+<b class="c" style="left:-1.5vw;top:6%;width:150px;height:150px;background:#A5282C;color:#A5282C;--r:0deg;animation-delay:-0.0s"></b>
+<b class="t" style="left:3vw;top:20%;width:70px;height:70px;background:#C9A24B;color:#C9A24B;--r:12deg;animation-delay:-1.7s"></b>
+<b class="h" style="left:-3vw;top:31%;width:120px;height:60px;background:#1F5D46;color:#1F5D46;--r:0deg;animation-delay:-3.4s"></b>
+<b class="q" style="left:4vw;top:46%;width:44px;height:44px;background:#0C112D;color:#0C112D;--r:0deg;animation-delay:-5.1s"></b>
+<b class="r" style="left:-2vw;top:57%;width:100px;height:100px;background:#C9A24B;color:#C9A24B;--r:0deg;animation-delay:-6.8s"></b>
+<b class="c" style="left:2vw;top:69%;width:58px;height:58px;background:#EADFC6;color:#EADFC6;--r:0deg;animation-delay:-8.5s"></b>
+<b class="q" style="left:-4vw;top:80%;width:130px;height:130px;background:#A5282C;color:#A5282C;--r:0deg;animation-delay:-10.2s"></b>
+<b class="t" style="left:3vw;top:92%;width:66px;height:66px;background:#1F5D46;color:#1F5D46;--r:-8deg;animation-delay:-11.9s"></b>
+<b class="q" style="right:-3vw;top:4%;width:110px;height:110px;background:#1F5D46;color:#1F5D46;--r:0deg;animation-delay:-13.6s"></b>
+<b class="c" style="right:3vw;top:17%;width:52px;height:52px;background:#C9A24B;color:#C9A24B;--r:0deg;animation-delay:-15.3s"></b>
+<b class="c" style="right:-2vw;top:28%;width:140px;height:140px;background:#0C112D;color:#0C112D;--r:0deg;animation-delay:-17.0s"></b>
+<b class="t" style="right:4vw;top:43%;width:62px;height:62px;background:#A5282C;color:#A5282C;--r:10deg;animation-delay:-18.7s"></b>
+<b class="h" style="right:-3vw;top:54%;width:120px;height:60px;background:#C9A24B;color:#C9A24B;--r:180deg;animation-delay:-20.4s"></b>
+<b class="r" style="right:2vw;top:66%;width:76px;height:76px;background:#1F5D46;color:#1F5D46;--r:0deg;animation-delay:-22.1s"></b>
+<b class="c" style="right:-1.5vw;top:78%;width:100px;height:100px;background:#EADFC6;color:#EADFC6;--r:0deg;animation-delay:-23.8s"></b>
+<b class="q" style="right:3vw;top:90%;width:56px;height:56px;background:#A5282C;color:#A5282C;--r:0deg;animation-delay:-25.5s"></b>
+<b class="l" style="left:1vw;top:38%;width:90px;background:#0C112D;animation-delay:-3s"></b><b class="l" style="right:1.5vw;top:60%;width:80px;background:#A5282C;animation-delay:-6s"></b>
+</div>
 <canvas class="deco" id="deco" aria-hidden="true"></canvas>
 <div class="page" id="page">
-<div class="garland" id="garland" aria-hidden="true"></div>
   <header class="pad">
     <nav class="l lang" aria-label="Sprache / Language / Langue"><a href="./" hreflang="de">DE</a><a href="en/" hreflang="en">EN</a><a href="fr/" hreflang="fr">FR</a></nav>
     <!-- Logo LOEB relevé sur loeb.ch (tracé vectoriel) -->
@@ -295,16 +318,9 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add(
 st.addEventListener('touchstart',e=>{if(e.touches.length>1){multi=true;x0=null;return}multi=false;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 st.addEventListener('touchend',e=>{if(x0===null||multi||st.classList.contains('z')||(window.visualViewport&&visualViewport.scale>1.05)){x0=null;return}const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)lb.close()},{passive:true})})();
 
-/* ---------- Déco de fête : guirlande + poussière d'étoiles dorées ---------- */
+/* ---------- Déco de fête : poussière d'étoiles dorées ---------- */
 (function(){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const g=document.getElementById('garland'),pg=document.getElementById('page');
-  function garland(){g.innerHTML='';const w=pg.clientWidth,n=Math.max(8,Math.round(w/70)),cols=['#C9A24B','#E7D08A','#B23A48','#C9A24B','#0C112D'];
-    let px=null,py=null;
-    for(let k=0;k<=n;k++){const x=k*w/n,y=8+Math.sin(k*Math.PI)*0+ (k%2?14:4)+Math.sin(k/n*Math.PI)*0;
-      if(px!==null){const dx=x-px,dy=y-py,l=Math.hypot(dx,dy),u=document.createElement('u');u.style.left=px+'px';u.style.top=py+'px';u.style.width=l+'px';u.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;g.append(u)}
-      const i=document.createElement('i'),c=cols[k%cols.length];i.style.left=x+'px';i.style.top=(y+1)+'px';i.style.background=c;i.style.boxShadow=`0 0 8px ${c}`;i.style.animationDelay=(k*.37%3.2)+'s';g.append(i);px=x;py=y}}
-  garland();addEventListener('resize',garland);
   if(reduce)return;
   const cv=document.getElementById('deco'),ctx=cv.getContext('2d');let W,H,D;
   const size=()=>{D=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*D;H=cv.height=innerHeight*D};size();addEventListener('resize',size);
